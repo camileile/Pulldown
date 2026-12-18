@@ -477,7 +477,7 @@ def _friendly_error(error: Exception, media_format: str) -> str:
     if isinstance(error, QualityUnavailableError):
         return "A qualidade selecionada não está disponível para este vídeo."
     if isinstance(error, DownloadLimitExceededError):
-        return "Este vídeo excede o limite atual de download do ClipFlow."
+        return "Esse vídeo passa do limite atual do Pulldown."
     if isinstance(error, FFmpegUnavailableError):
         return "O FFmpeg é necessário para criar este arquivo, mas não está disponível no servidor."
     if isinstance(error, UnsupportedBitrateError):

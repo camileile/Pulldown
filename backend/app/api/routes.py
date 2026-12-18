@@ -410,7 +410,7 @@ def download_media(payload: DownloadRequest) -> Response:
     except DownloadLimitExceededError as error:
         raise HTTPException(
             status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail="Este vídeo excede o limite atual de download do ClipFlow.",
+            detail="Esse vídeo passa do limite atual do Pulldown.",
         ) from error
     except FFmpegUnavailableError as error:
         raise HTTPException(

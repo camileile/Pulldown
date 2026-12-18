@@ -4,33 +4,33 @@ import { LegalWindow } from "@/components/legal-window";
 
 export const metadata: Metadata = {
   title: "Termos de uso",
-  description: "Condições simples para o uso responsável do ClipFlow.",
+  description: "Condições simples para usar o Pulldown com responsabilidade.",
   alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
   return (
-    <LegalWindow title="Termos de uso" subtitle="Uso responsável do ClipFlow">
+    <LegalWindow title="Termos de uso" subtitle="Usa com responsabilidade">
       <p>
-        Use o ClipFlow apenas para conteúdo que você tenha direito ou permissão
-        para baixar. Você é responsável por respeitar direitos autorais, termos
-        das plataformas e leis aplicáveis.
+        Use o Pulldown só com conteúdo que você tem direito ou permissão de
+        baixar. Respeitar direitos autorais, os termos das plataformas e as leis
+        aplicáveis é responsabilidade sua.
       </p>
-      <h2>Limites do serviço</h2>
+      <h2>O que o Pulldown não faz</h2>
       <p>
-        O ClipFlow não contorna DRM, paywalls, contas privadas ou conteúdo que
-        exija login. A disponibilidade depende das plataformas e do extractor e
-        pode mudar ou falhar quando serviços externos alterarem seu comportamento.
+        O Pulldown não contorna DRM, paywalls, contas privadas nem conteúdo que
+        exija login. Ele depende das plataformas e do extrator, e pode parar de
+        funcionar quando esses serviços mudam.
       </p>
       <h2>Sem garantia de disponibilidade</h2>
       <p>
-        O serviço é fornecido como ferramenta utilitária, sujeito a limites de
-        duração, tamanho, concorrência e taxa. Jobs são temporários e podem ser
-        perdidos durante reinícios ou manutenção.
+        O serviço é uma ferramenta, com limites de duração, tamanho, downloads
+        simultâneos e frequência. Os downloads são temporários e podem se perder
+        em reinícios ou manutenções.
       </p>
       <p>
-        Este texto é uma descrição simples das condições do projeto e não
-        substitui aconselhamento jurídico.
+        Este texto descreve as condições do projeto de forma simples e não
+        substitui orientação jurídica.
       </p>
     </LegalWindow>
   );

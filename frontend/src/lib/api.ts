@@ -170,7 +170,7 @@ function errorFromResponse(response: Response, detail: string | null) {
       detail ??
         (response.status === 429
           ? "Muitas solicitações. Aguarde um momento e tente novamente."
-          : "Este vídeo excede o limite atual de download do ClipFlow."),
+          : "Esse vídeo passa do limite atual do Pulldown."),
     );
   }
 
@@ -403,10 +403,10 @@ export function startJobFileDownload(
   fallbackTitle: string,
 ): DownloadResult {
   const fallbackStem =
-    fallbackTitle || (format === "mp3" ? "clipflow-audio" : "clipflow-video");
+    fallbackTitle || (format === "mp3" ? "pulldown-audio" : "pulldown-video");
   const filename = safeFilename(
     job.filename ?? `${fallbackStem}.${format}`,
-    `clipflow-${format === "mp3" ? "audio" : "video"}.${format}`,
+    `pulldown-${format === "mp3" ? "audio" : "video"}.${format}`,
   );
 
   const link = document.createElement("a");

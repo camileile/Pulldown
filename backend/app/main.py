@@ -45,8 +45,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 def create_app(app_settings: Settings = settings) -> FastAPI:
     configure_logging(app_settings.log_level)
     application = FastAPI(
-        title="ClipFlow API",
-        description="Multi-platform job-based MP4/MP3 download API for ClipFlow.",
+        title="Pulldown API",
+        description="Multi-platform job-based MP4/MP3 download API for Pulldown.",
         version=app_settings.app_version,
         lifespan=lifespan,
         docs_url="/docs" if not app_settings.production else None,

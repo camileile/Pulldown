@@ -165,10 +165,10 @@ def sanitize_download_filename(
     safe = safe[:MAX_FILENAME_STEM_LENGTH].rstrip(" .")
 
     if not safe:
-        safe = "clipflow-audio" if extension == "mp3" else "clipflow-video"
+        safe = "pulldown-audio" if extension == "mp3" else "pulldown-video"
 
     if safe.upper() in WINDOWS_RESERVED_NAMES:
-        safe = f"clipflow-{safe.lower()}"
+        safe = f"pulldown-{safe.lower()}"
 
     return f"{safe}.{extension}"
 
@@ -756,7 +756,7 @@ def _download_title(
     return (
         _clean_string(raw_info.get("title"))
         or _clean_string(raw_info.get("description"))
-        or f"clipflow-{platform}"
+        or f"pulldown-{platform}"
     )
 
 

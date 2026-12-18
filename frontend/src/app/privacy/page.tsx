@@ -4,35 +4,35 @@ import { LegalWindow } from "@/components/legal-window";
 
 export const metadata: Metadata = {
   title: "Privacidade",
-  description: "Como o ClipFlow processa URLs, arquivos temporários e dados técnicos.",
+  description: "Como o Pulldown trata links, arquivos temporários e dados técnicos.",
   alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
   return (
-    <LegalWindow title="Privacidade" subtitle="Como seus dados são tratados">
+    <LegalWindow title="Privacidade" subtitle="O que acontece com o seu link">
       <p>
-        O ClipFlow recebe a URL informada para consultar a plataforma de origem e
-        preparar a mídia solicitada. Não é necessário criar conta.
+        O Pulldown recebe o link que você cola para consultar a plataforma de
+        origem e preparar o arquivo. Não precisa criar conta.
       </p>
-      <h2>Arquivos e jobs temporários</h2>
+      <h2>Arquivos temporários</h2>
       <p>
-        Downloads são processados em diretórios temporários. Arquivos prontos,
-        jobs cancelados e falhas expiram automaticamente, mas podem permanecer por
-        alguns minutos até a retirada ou limpeza programada. Reiniciar o backend
-        remove o estado dos jobs em memória.
+        Os downloads são processados em pastas temporárias. Arquivos prontos,
+        downloads cancelados e falhas expiram sozinhos, mas podem ficar alguns
+        minutos no servidor até serem retirados ou limpos. Reiniciar o servidor
+        apaga o estado de todos os downloads em andamento.
       </p>
-      <h2>Logs técnicos</h2>
+      <h2>Registros técnicos</h2>
       <p>
-        O servidor pode registrar identificadores de requisição, endpoint,
-        plataforma, status, duração e categorias de erro para diagnóstico. O
-        projeto não precisa de cookies de conta e não registra mídia binária,
-        senhas ou cookies das plataformas suportadas.
+        O servidor pode registrar identificador da requisição, rota, plataforma,
+        status, duração e tipo de erro, para diagnóstico. O Pulldown não usa
+        cookies de conta e não guarda a mídia, senhas ou cookies das plataformas.
       </p>
       <h2>Serviços de terceiros</h2>
       <p>
-        As plataformas de origem e o provedor de hospedagem possuem políticas
-        próprias. O ClipFlow não controla como esses terceiros tratam requisições.
+        As plataformas de origem e o provedor de hospedagem têm políticas
+        próprias. O Pulldown não controla como esses serviços tratam as
+        requisições.
       </p>
     </LegalWindow>
   );
