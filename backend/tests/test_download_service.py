@@ -1061,3 +1061,70 @@ def test_download_twitter_applies_shared_duration_limit(
         download.download_media_mp4(
             "https://x.com/clipflow/status/1234567890", 720
         )
+
+def test_download_reuses_public_youtube_preview_once(monkeypatch: pytest.MonkeyPatch):
+    from app.services import youtube
+
+    info = progressive_info(
+        extractor_key="Youtube", live_status="not_live", availability="public",
+        requested_formats=[{"format_id": "old"}],
+    )
+    monkeypatch.setattr(youtube, "extract_youtube_info", lambda _: info)
+    preview = youtube.analyze_youtube("https://youtu.be/video-id")
+    monkeypatch.setattr(download, "extract_youtube_info", lambda _: pytest.fail("re-extracted"))
+
+    class PreparedDL:
+        def __init__(self, options):
+            self.options = options
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            pass
+
+        def process_ie_result(self, prepared, download):
+            assert download and prepared["id"] == "video-id"
+            assert "requested_formats" not in prepared
+            assert self.options["format"] == "18"
+            Path(self.options["outtmpl"].replace("%(ext)s", "mp4")).write_bytes(b"mp4")
+
+    monkeypatch.setattr(download, "YoutubeDL", PreparedDL)
+    artifact = download_youtube_mp4(preview.original_url, 360)
+    artifact.cleanup()
+    assert youtube.take_preview(str(preview.original_url)) is None
+
+
+@pytest.mark.parametrize("extra", [
+    {"availability": "unlisted"},
+    {"live_status": "is_live"},
+    {"http_headers": {"Cookie": "test"}},
+    {"description": "a" * 524288},
+], ids=["unlisted", "live", "cookie", "large"])
+def test_preview_skips_unsuitable_metadata(extra):
+    from app.services import youtube
+
+    info = progressive_info(extractor_key="Youtube", live_status="not_live", availability="public")
+    youtube._remember_preview("test", {**info, **extra})
+    assert youtube.take_preview("test") is None
+
+
+def test_preview_expiry_capacity_and_download_limits(monkeypatch):
+    from collections import OrderedDict
+    from app.services import youtube
+
+    monkeypatch.setattr(youtube, "_previews", OrderedDict())
+    now = 0
+    monkeypatch.setattr(youtube.time, "monotonic", lambda: now)
+    info = progressive_info(extractor_key="Youtube", live_status="not_live", availability="public")
+    for index in range(17):
+        youtube._remember_preview(str(index), info)
+    assert youtube.take_preview("0") is None
+    now = 61
+    assert youtube.take_preview("1") is None
+    youtube.expire_previews()
+    assert not youtube._previews
+    url = info["webpage_url"]
+    youtube._remember_preview(url, {**info, "duration": 100_000})
+    with pytest.raises(DownloadLimitExceededError):
+        download_youtube_mp4(url, 360)

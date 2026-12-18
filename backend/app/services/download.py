@@ -39,10 +39,12 @@ from app.services.twitter import (
 from app.services.youtube import (
     UnexpectedYouTubeError,
     YouTubeServiceError,
+    download_info,
     extract_youtube_info,
     map_download_error,
     normalize_media_info,
     normalize_video_info,
+    take_preview,
 )
 
 logger = logging.getLogger(__name__)
@@ -143,10 +145,15 @@ def _cleanup_temporary_directory(
                 logger.warning("Temporary media cleanup is still pending")
 
 
-def _extract_media(options: dict[str, object], requested_url: str) -> None:
+def _extract_media(
+    options: dict[str, object], requested_url: str, prepared: dict[str, Any] | None
+) -> None:
     """Keep yt-dlp references out of the cleanup frame for Windows file handles."""
     with YoutubeDL(options) as ydl:
-        ydl.extract_info(requested_url, download=True)
+        if prepared is not None:
+            ydl.process_ie_result(prepared, download=True)
+        else:
+            ydl.extract_info(requested_url, download=True)
 
 
 def sanitize_download_filename(
@@ -629,6 +636,7 @@ def _is_processing_error(error: DownloadError) -> bool:
 
 def _run_download(
     requested_url: str,
+    raw_info: Mapping[str, Any],
     title: str,
     video_id: str,
     options_factory: Callable[[Path], dict[str, object]],
@@ -663,7 +671,8 @@ def _run_download(
     try:
         if is_cancelled is not None and is_cancelled():
             raise DownloadCancelledError("ClipFlow download cancelled")
-        _extract_media(options, requested_url)
+        prepared = download_info(raw_info) if platform == "youtube" else None
+        _extract_media(options, requested_url, prepared)
 
         if is_cancelled is not None and is_cancelled():
             raise DownloadCancelledError("ClipFlow download cancelled")
@@ -729,7 +738,8 @@ def _extract_download_source(
         "instagram": extract_instagram_info,
         "twitter": extract_twitter_info,
     }
-    raw_info = extractors[platform](requested_url)
+    preview = take_preview(requested_url) if platform == "youtube" else None
+    raw_info = preview or extractors[platform](requested_url)
     if platform == "youtube":
         media = normalize_video_info(raw_info, requested_url)
     elif platform == "instagram":
@@ -781,6 +791,7 @@ def download_youtube_mp4(
 
     return _run_download(
         requested_url=requested_url,
+        raw_info=raw_info,
         title=_download_title(raw_info, platform, "mp4", media.title),
         video_id=media.id,
         options_factory=lambda temporary_path: _mp4_download_options(
@@ -830,6 +841,7 @@ def download_youtube_mp3(
 
     return _run_download(
         requested_url=requested_url,
+        raw_info=raw_info,
         title=_download_title(raw_info, platform, "mp3", media.title),
         video_id=media.id,
         options_factory=lambda temporary_path: _mp3_download_options(

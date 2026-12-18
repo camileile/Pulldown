@@ -1,5 +1,9 @@
+import json
 import logging
+import time
+from collections import OrderedDict
 from collections.abc import Mapping
+from threading import Lock
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -16,6 +20,54 @@ from app.services.platforms import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Only public, non-live YouTube previews. Keep the server-generated format
+# URLs local to this instance and hand them to at most one download.
+_previews: OrderedDict[str, tuple[float, bytes]] = OrderedDict()
+_preview_lock = Lock()
+
+
+def download_info(info: Mapping[str, Any]) -> dict[str, Any] | None:
+    if (
+        info.get("extractor_key") != "Youtube"
+        or info.get("_type", "video") != "video"
+        or info.get("live_status") != "not_live"
+        or not info.get("formats")
+    ):
+        return None
+    return YoutubeDL.sanitize_info(dict(info), remove_private_keys=True)
+
+
+def _remember_preview(url: str, info: Mapping[str, Any]) -> None:
+    if info.get("availability") != "public":
+        return
+    prepared = download_info(info)
+    if prepared is None:
+        return
+    data = json.dumps(prepared, separators=(",", ":")).encode()
+    if len(data) > 512 * 1024 or b'"cookie' in data.lower():
+        return
+    with _preview_lock:
+        _previews[url] = (time.monotonic() + 60, data)
+        _previews.move_to_end(url)
+        while len(_previews) > 16:
+            _previews.popitem(last=False)
+
+
+def take_preview(url: str) -> dict[str, Any] | None:
+    with _preview_lock:
+        record = _previews.pop(url, None)
+    if record is None or record[0] <= time.monotonic():
+        return None
+    return json.loads(record[1])
+
+
+def expire_previews() -> None:
+    with _preview_lock:
+        now = time.monotonic()
+        while _previews and next(iter(_previews.values()))[0] <= now:
+            _previews.popitem(last=False)
+
 
 YDL_OPTIONS: dict[str, object] = {
     "cachedir": False,
@@ -350,5 +402,6 @@ def analyze_youtube(url: HttpUrl | str) -> MediaInfo:
     info = extract_youtube_info(requested_url)
 
     media = normalize_video_info(info, requested_url)
+    _remember_preview(str(media.original_url), info)
     logger.info("YouTube metadata analysis completed", extra={"video_id": media.id})
     return media
