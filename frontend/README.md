@@ -1,7 +1,8 @@
-# ClipFlow Frontend
+# Pulldown Frontend
 
-Interface web do ClipFlow construída com Next.js, TypeScript, App Router e
-Tailwind CSS.
+Interface web do Pulldown construída com Next.js, TypeScript, App Router e
+Tailwind CSS. A identidade visual (tokens, tipografia e logo) está descrita no
+[README principal](../README.md#identidade-visual).
 
 ## Configuração
 
@@ -15,7 +16,7 @@ No arquivo `.env.local`, configure a URL da API:
 ```dotenv
 NEXT_PUBLIC_API_URL=http://localhost:8000
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-NEXT_PUBLIC_CONTACT_URL=https://github.com/camileile/ClipFlow/issues
+NEXT_PUBLIC_CONTACT_URL=https://github.com/camileile/Pulldown/issues
 ```
 
 ## Scripts
@@ -34,7 +35,9 @@ está indisponível e renderiza os metadados reais normalizados pela API. Após 
 análise, o usuário pode escolher uma resolução MP4 ou um bitrate MP3. A interface
 cria um job, acompanha progresso real por SSE, mostra velocidade e ETA quando
 disponíveis, identifica a fase de FFmpeg e permite cancelar. Ao receber o evento
-`ready`, busca o arquivo, valida o tipo e usa o nome sugerido pelo backend.
+`ready`, entrega o arquivo direto ao gerenciador de downloads do navegador, com o
+nome sugerido pelo backend, sem carregá-lo na memória da página. O SSE se
+reconecta sozinho depois de quedas rápidas de rede.
 
 Jobs não são recuperados depois de recarregar a página nesta etapa. A interface
 informa que o bitrate MP3 é uma configuração de conversão, não um aumento da

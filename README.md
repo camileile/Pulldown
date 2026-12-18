@@ -71,8 +71,8 @@ O Pulldown não usa login, cookies, automação de navegador, bypass de DRM nem 
 **Você vai precisar de:** Node.js 22+, Python 3.11+ e FFmpeg com FFprobe no `PATH`. O `node` também precisa estar no `PATH`, porque o `yt-dlp` usa Node para resolver os desafios do YouTube.
 
 ```bash
-git clone https://github.com/camileile/ClipFlow.git
-cd ClipFlow
+git clone https://github.com/camileile/Pulldown.git
+cd Pulldown
 ```
 
 **Backend** (API em `http://localhost:8000`):
@@ -230,7 +230,7 @@ Os tokens estão em [`frontend/src/app/globals.css`](frontend/src/app/globals.cs
 ## Arquitetura
 
 ```text
-ClipFlow/
+Pulldown/
 ├── frontend/                   Next.js 16 (App Router), React 19, Tailwind CSS 4
 │   └── src/
 │       ├── app/                Página, layout, páginas legais, 404, ícone e imagem OG
@@ -290,7 +290,7 @@ uvicorn app.main:app --host 0.0.0.0 --port "$PORT" --proxy-headers --forwarded-a
 - [x] MP4/MP3 e providers cobertos pelos testes
 - [ ] Repetir testes reais com TikTok, Instagram e X no ambiente final
 - [ ] Rodar Lighthouse no domínio publicado
-- [ ] Renomear o repositório para Pulldown
+- [x] Renomear o repositório para Pulldown
 
 </details>
 
