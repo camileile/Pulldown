@@ -124,6 +124,7 @@ class ProductionMiddleware(BaseHTTPMiddleware):
             return None
         limits = {
             "/api/analyze": ("analyze", self.settings.analyze_rate_limit),
+            "/api/download/stream": ("download-jobs", self.settings.download_rate_limit),
             "/api/download/jobs": (
                 "download-jobs",
                 self.settings.download_rate_limit,

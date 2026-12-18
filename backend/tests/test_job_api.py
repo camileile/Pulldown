@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator, Iterator
+import json
 import tempfile
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -48,6 +49,34 @@ def make_artifact(extension: str) -> tuple[DownloadArtifact, Path]:
         ),
         root,
     )
+
+
+@pytest.mark.parametrize("extension", ["mp4", "mp3"])
+async def test_single_response_download(client, monkeypatch, extension):
+    artifact, root = make_artifact(extension)
+    monkeypatch.setattr(
+        f"app.services.jobs.download_youtube_{extension}", lambda *a, **kw: artifact
+    )
+    options = {"quality": 720} if extension == "mp4" else {"audio_quality": 192}
+    response = await client.post(
+        "/api/download/stream",
+        json={"url": "https://youtu.be/video-id", "format": extension, **options},
+    )
+    assert response.status_code == 200
+    *events, body = response.content.split(b"\n")
+    ready = json.loads(events[-1])
+    assert ready["status"] == "ready"
+    assert ready["file_size"] == len(body)
+    assert body == f"mock-{extension}".encode()
+    assert not root.exists()
+
+
+async def test_stream_disconnect_cancels_job():
+    state = job_manager.create()
+    stream = routes.stream_download(state.job_id)
+    assert json.loads(await anext(stream))["status"] == "queued"
+    await stream.aclose()
+    assert job_manager.is_cancelled(state.job_id)
 
 
 async def test_create_download_job_returns_queued_uuid(
