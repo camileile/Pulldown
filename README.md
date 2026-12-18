@@ -194,11 +194,11 @@ somente o cabeçalho necessário para o nome do arquivo.
 - TypeScript 5
 - Tailwind CSS 4
 - Python 3.13
-- FastAPI 0.141
-- Pydantic 2.13
-- Uvicorn 0.53
-- yt-dlp 2026.8.19
-- yt-dlp-ejs 0.8.0
+- FastAPI 0.168
+- Pydantic 2.14
+- Uvicorn 0.58
+- yt-dlp 2026.12.12
+- yt-dlp-ejs 0.9.0
 - Pytest 9
 - FFmpeg 9 ou versão compatível, necessário quando vídeo e áudio estão separados
 

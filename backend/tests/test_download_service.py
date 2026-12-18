@@ -423,9 +423,9 @@ def test_select_best_audio_format_ignores_video_and_prefers_best_audio() -> None
     ("title", "expected"),
     [
         ('  Vídeo: teste / capítulo?  ', "Vídeo teste capítulo.mp4"),
-        ("CON", "clipflow-con.mp4"),
-        ("../\\\x00", "clipflow-video.mp4"),
-        (None, "clipflow-video.mp4"),
+        ("CON", "pulldown-con.mp4"),
+        ("../\\\x00", "pulldown-video.mp4"),
+        (None, "pulldown-video.mp4"),
     ],
 )
 def test_sanitize_download_filename(title: str | None, expected: str) -> None:
@@ -436,8 +436,8 @@ def test_sanitize_download_filename(title: str | None, expected: str) -> None:
     ("title", "expected"),
     [
         ("Faixa / demo?", "Faixa demo.mp3"),
-        ("NUL", "clipflow-nul.mp3"),
-        (None, "clipflow-audio.mp3"),
+        ("NUL", "pulldown-nul.mp3"),
+        (None, "pulldown-audio.mp3"),
     ],
 )
 def test_sanitize_mp3_filename(title: str | None, expected: str) -> None:
@@ -800,7 +800,7 @@ def test_download_tiktok_applies_shared_duration_limit(
 
 def test_tiktok_filename_uses_platform_fallback_without_description() -> None:
     assert download._download_title({"title": None, "description": ""}, "tiktok") == (
-        "clipflow-tiktok"
+        "pulldown-tiktok"
     )
 
 

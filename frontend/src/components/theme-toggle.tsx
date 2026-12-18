@@ -5,29 +5,25 @@ import { MoonIcon, SunIcon } from "@/components/icons";
 export function ThemeToggle() {
   function toggleTheme() {
     const root = document.documentElement;
-    const followsDarkSystemTheme = window.matchMedia(
-      "(prefers-color-scheme: dark)",
-    ).matches;
-    const isDark =
-      root.classList.contains("dark") ||
-      (!root.classList.contains("light") && followsDarkSystemTheme);
-    const nextTheme = isDark ? "light" : "dark";
-
-    window.localStorage.setItem("clipflow-theme", nextTheme);
-    root.classList.toggle("dark", nextTheme === "dark");
-    root.classList.toggle("light", nextTheme === "light");
+    const nextIsLight = !root.classList.contains("light");
+    root.classList.toggle("light", nextIsLight);
+    try {
+      window.localStorage.setItem("pulldown-theme", nextIsLight ? "light" : "dark");
+    } catch {
+      // Storage can be unavailable (private mode); the switch still works for this visit.
+    }
   }
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className="theme-toggle retro-button grid size-7 min-h-0 place-items-center p-0 text-muted"
-      aria-label="Alternar entre tema claro e escuro"
-      title="Alternar modo diurno/noturno"
+      className="pd-btn pd-btn-ghost pd-btn-icon text-ink-muted"
+      aria-label="Alternar entre tema Noite e Dia"
+      title="Alternar tema"
     >
-      <SunIcon className="theme-icon-sun size-4" />
-      <MoonIcon className="theme-icon-moon size-4" />
+      <SunIcon className="theme-icon-sun" />
+      <MoonIcon className="theme-icon-moon" />
     </button>
   );
 }

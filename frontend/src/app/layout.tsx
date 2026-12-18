@@ -1,12 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
+// Archivo with its width axis: display styles use font-stretch 125%.
+const archivo = Archivo({
+  subsets: ["latin"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
+
+// Noite (dark) is the default; a saved "light" choice switches to Dia.
 const themeInitializer = `
   try {
-    const savedTheme = localStorage.getItem("clipflow-theme");
-    if (savedTheme === "light" || savedTheme === "dark") {
-      document.documentElement.classList.add(savedTheme);
+    if (localStorage.getItem("pulldown-theme") === "light") {
+      document.documentElement.classList.add("light");
     }
   } catch {}
 `;
@@ -15,7 +31,7 @@ export const metadata: Metadata = {
   metadataBase: siteConfig.siteUrl,
   title: {
     default: siteConfig.title,
-    template: "%s — ClipFlow",
+    template: "%s — Pulldown",
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
@@ -41,11 +57,15 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#020413",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className="h-full"
+      className={`h-full ${archivo.variable} ${plexMono.variable}`}
       suppressHydrationWarning
     >
       <head>

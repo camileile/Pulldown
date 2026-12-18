@@ -1,16 +1,48 @@
 import { DownloaderPanel } from "@/components/downloader-panel";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+
+const steps = [
+  {
+    title: "Cola o link",
+    text: "Copia o endereço de um vídeo público e cola no campo. O Pulldown lê título, duração e qualidades disponíveis.",
+  },
+  {
+    title: "Escolhe o formato",
+    text: "MP4 na resolução que a plataforma oferece, ou MP3 de 128 a 320 kbps quando o vídeo tem áudio.",
+  },
+  {
+    title: "Puxa o arquivo",
+    text: "O progresso vem direto do servidor. Quando termina, o arquivo vai para os downloads do seu navegador.",
+  },
+];
 
 export default function Home() {
   return (
-    <main className="desktop-shell min-h-screen px-2 py-3 text-foreground sm:px-5 sm:py-7 lg:px-8 lg:py-10">
-      <div className="mx-auto w-full max-w-[1120px]">
-        <p className="desktop-caption mb-2 px-1 text-[13px] font-bold text-white/85 [text-shadow:1px_1px_0_rgb(0_67_78/0.8)] sm:mb-3">
-          ClipFlow Download Manager
-        </p>
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <main className="pd-container flex-1 pb-20">
         <DownloaderPanel />
-        <SiteFooter />
-      </div>
-    </main>
+
+        <section id="como-funciona" aria-labelledby="how-title" className="mt-24 grid gap-8 scroll-mt-8">
+          <div className="grid gap-3">
+            <p className="pd-overline text-ink-muted">Como funciona</p>
+            <h2 id="how-title" className="display-lg max-w-[16ch]">
+              Três passos, nenhum cadastro.
+            </h2>
+          </div>
+          <ol className="pd-steps">
+            {steps.map((step, index) => (
+              <li key={step.title}>
+                <span className="pd-step-n data">{String(index + 1).padStart(2, "0")}</span>
+                <h3 className="heading">{step.title}</h3>
+                <p className="mt-2 text-ink-muted">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }

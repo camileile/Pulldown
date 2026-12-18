@@ -3,6 +3,7 @@ import logging
 import threading
 import time
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -153,6 +154,11 @@ class JobManager:
         self._max_concurrent_jobs = max_concurrent_jobs
         self._max_jobs_per_client = max_jobs_per_client
         self._accepting_jobs = True
+        # Async SSE waiters, woken from worker threads without holding a
+        # thread per connection while they wait.
+        self._subscribers: dict[
+            UUID, set[tuple[asyncio.AbstractEventLoop, asyncio.Event]]
+        ] = {}
 
     def create(
         self,
@@ -221,6 +227,38 @@ class JobManager:
             if job.version <= version:
                 return None
             return self._state(job), job.version
+
+    async def wait_for_change_async(
+        self,
+        job_id: UUID,
+        version: int,
+        timeout: float,
+    ) -> tuple[DownloadJobState, int] | None:
+        """Await a newer job version without blocking a worker thread."""
+        entry = (asyncio.get_running_loop(), asyncio.Event())
+        with self._condition:
+            job = self._require(job_id)
+            if job.version > version:
+                return self._state(job), job.version
+            self._subscribers.setdefault(job_id, set()).add(entry)
+
+        try:
+            with suppress(TimeoutError):
+                await asyncio.wait_for(entry[1].wait(), timeout)
+            with self._condition:
+                job = self._jobs.get(job_id)
+                if job is None:
+                    raise JobNotFoundError
+                if job.version <= version:
+                    return None
+                return self._state(job), job.version
+        finally:
+            with self._condition:
+                subscribers = self._subscribers.get(job_id)
+                if subscribers is not None:
+                    subscribers.discard(entry)
+                    if not subscribers:
+                        del self._subscribers[job_id]
 
     def start(self, job_id: UUID) -> bool:
         with self._condition:
@@ -347,6 +385,7 @@ class JobManager:
                 artifact = job.artifact
                 job.artifact = None
                 self._condition.notify_all()
+                self._notify_async(job_id)
         if artifact is not None:
             artifact.cleanup()
 
@@ -375,6 +414,8 @@ class JobManager:
                     job.artifact = None
             if expired_ids:
                 self._condition.notify_all()
+                for job_id in expired_ids:
+                    self._notify_async(job_id)
 
         for artifact in artifacts:
             artifact.cleanup()
@@ -390,6 +431,8 @@ class JobManager:
                 if job.artifact is not None:
                     artifacts.append(job.artifact)
             self._condition.notify_all()
+            for job_id in list(self._subscribers):
+                self._notify_async(job_id)
         for artifact in artifacts:
             artifact.cleanup()
 
@@ -421,13 +464,20 @@ class JobManager:
     def _changed(self, job: DownloadJob) -> None:
         job.version += 1
         self._condition.notify_all()
+        self._notify_async(job.id)
+
+    def _notify_async(self, job_id: UUID) -> None:
+        # Called with self._condition held, possibly from a worker thread.
+        for loop, event in self._subscribers.get(job_id, ()):
+            with suppress(RuntimeError):  # loop already closed
+                loop.call_soon_threadsafe(event.set)
 
 
 def _friendly_error(error: Exception, media_format: str) -> str:
     if isinstance(error, QualityUnavailableError):
         return "A qualidade selecionada não está disponível para este vídeo."
     if isinstance(error, DownloadLimitExceededError):
-        return "Este vídeo excede o limite atual de download do ClipFlow."
+        return "Esse vídeo passa do limite atual do Pulldown."
     if isinstance(error, FFmpegUnavailableError):
         return "O FFmpeg é necessário para criar este arquivo, mas não está disponível no servidor."
     if isinstance(error, UnsupportedBitrateError):

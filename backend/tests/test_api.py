@@ -406,7 +406,7 @@ async def test_download_mp4_returns_binary_headers_and_cleans_up(
         (
             DownloadLimitExceededError(),
             413,
-            "Este vídeo excede o limite atual de download do ClipFlow.",
+            "Esse vídeo passa do limite atual do Pulldown.",
         ),
         (
             FFmpegUnavailableError(),
