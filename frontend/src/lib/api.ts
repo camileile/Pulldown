@@ -205,80 +205,6 @@ function safeFilename(value: string, fallback: string): string {
   return cleaned || fallback;
 }
 
-function filenameFromDisposition(
-  contentDisposition: string | null,
-  fallback: string,
-): string {
-  if (!contentDisposition) {
-    return fallback;
-  }
-
-  const encodedMatch = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i);
-  if (encodedMatch?.[1]) {
-    try {
-      return safeFilename(decodeURIComponent(encodedMatch[1].trim()), fallback);
-    } catch {
-      return fallback;
-    }
-  }
-
-  const plainMatch = contentDisposition.match(/filename="?([^";]+)"?/i);
-  return plainMatch?.[1]
-    ? safeFilename(plainMatch[1].trim(), fallback)
-    : fallback;
-}
-
-function startBrowserDownload(blob: Blob, filename: string): void {
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = filename;
-  link.hidden = true;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
-}
-
-async function saveDownloadResponse(
-  response: Response,
-  format: "mp4" | "mp3",
-  fallbackTitle: string,
-): Promise<DownloadResult> {
-  const blob = await response.blob();
-  if (blob.size === 0) {
-    throw new ApiRequestError(
-      "unexpected",
-      "O backend retornou um arquivo vazio. Tente novamente.",
-    );
-  }
-
-  const expectedMediaType = format === "mp3" ? "audio/mpeg" : "video/mp4";
-  const responseMediaType = response.headers
-    .get("Content-Type")
-    ?.split(";", 1)[0]
-    .trim()
-    .toLowerCase();
-  if (responseMediaType && responseMediaType !== expectedMediaType) {
-    throw new ApiRequestError(
-      "unexpected",
-      "O backend retornou um formato de arquivo inesperado.",
-    );
-  }
-
-  const fallbackStem =
-    fallbackTitle || (format === "mp3" ? "clipflow-audio" : "clipflow-video");
-  const fallbackFilename = safeFilename(
-    `${fallbackStem}.${format}`,
-    `clipflow-${format === "mp3" ? "audio" : "video"}.${format}`,
-  );
-  const filename = filenameFromDisposition(
-    response.headers.get("Content-Disposition"),
-    fallbackFilename,
-  );
-  startBrowserDownload(blob, filename);
-  return { filename };
-}
 
 export async function analyzeMedia(url: string): Promise<AnalyzeResponse> {
   const controller = new AbortController();
@@ -352,39 +278,6 @@ export async function analyzeMedia(url: string): Promise<AnalyzeResponse> {
   return payload;
 }
 
-export async function downloadMedia(
-  request: DownloadRequest,
-  fallbackTitle: string,
-): Promise<DownloadResult> {
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 15 * 60_000);
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/download`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(request),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw errorFromResponse(response, await readErrorDetail(response));
-    }
-
-    return await saveDownloadResponse(response, request.format, fallbackTitle);
-  } catch (error) {
-    if (error instanceof ApiRequestError) {
-      throw error;
-    }
-    throw new ApiRequestError(
-      "unavailable",
-      "Não foi possível concluir o download. Verifique a conexão e o backend.",
-    );
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
-}
-
 export async function createDownloadJob(
   request: DownloadRequest,
 ): Promise<DownloadJobCreated> {
@@ -413,6 +306,8 @@ export async function createDownloadJob(
   return payload;
 }
 
+const MAX_SSE_RECONNECT_ATTEMPTS = 5;
+
 interface DownloadJobEventHandlers {
   onUpdate: (state: DownloadJobState) => void;
   onConnectionError: () => void;
@@ -425,12 +320,17 @@ export function subscribeToDownloadJob(
   const source = new EventSource(
     `${API_BASE_URL}/api/download/jobs/${encodeURIComponent(jobId)}/events`,
   );
+  // EventSource reconnects on its own after transient drops (mobile network
+  // changes, proxy restarts). Only give up after several consecutive failed
+  // attempts, or when the browser itself stops retrying (e.g. HTTP 404).
+  let consecutiveFailures = 0;
 
   const handleMessage = (event: Event) => {
     if (!(event instanceof MessageEvent) || typeof event.data !== "string") {
       handlers.onConnectionError();
       return;
     }
+    consecutiveFailures = 0;
     try {
       const payload: unknown = JSON.parse(event.data);
       if (!isDownloadJobState(payload)) {
@@ -442,6 +342,9 @@ export function subscribeToDownloadJob(
     }
   };
 
+  source.addEventListener("open", () => {
+    consecutiveFailures = 0;
+  });
   source.addEventListener("progress", handleMessage);
   source.addEventListener("ready", handleMessage);
   source.addEventListener("cancelled", handleMessage);
@@ -450,7 +353,13 @@ export function subscribeToDownloadJob(
       handleMessage(event);
       return;
     }
-    handlers.onConnectionError();
+    consecutiveFailures += 1;
+    if (
+      source.readyState === EventSource.CLOSED ||
+      consecutiveFailures > MAX_SSE_RECONNECT_ATTEMPTS
+    ) {
+      handlers.onConnectionError();
+    }
   });
 
   return source;
@@ -480,31 +389,33 @@ export async function cancelDownloadJob(jobId: string): Promise<DownloadJobState
   return payload;
 }
 
-export async function downloadJobFile(
-  jobId: string,
+/**
+ * Hands the ready file to the browser's own download manager.
+ *
+ * The API answers with `Content-Disposition: attachment`, so navigating to the
+ * file URL starts a native download without leaving the page and without
+ * buffering the whole file (up to the backend size limit) in JavaScript memory.
+ * The download also shows real progress in the browser's download UI.
+ */
+export function startJobFileDownload(
+  job: DownloadJobState,
   format: "mp4" | "mp3",
   fallbackTitle: string,
-): Promise<DownloadResult> {
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 15 * 60_000);
-  try {
-    const response = await fetch(
-      `${API_BASE_URL}/api/download/jobs/${encodeURIComponent(jobId)}/file`,
-      { signal: controller.signal },
-    );
-    if (!response.ok) {
-      throw errorFromResponse(response, await readErrorDetail(response));
-    }
-    return await saveDownloadResponse(response, format, fallbackTitle);
-  } catch (error) {
-    if (error instanceof ApiRequestError) {
-      throw error;
-    }
-    throw new ApiRequestError(
-      "unavailable",
-      "O arquivo ficou pronto, mas não pôde ser transferido ao navegador.",
-    );
-  } finally {
-    window.clearTimeout(timeoutId);
-  }
+): DownloadResult {
+  const fallbackStem =
+    fallbackTitle || (format === "mp3" ? "clipflow-audio" : "clipflow-video");
+  const filename = safeFilename(
+    job.filename ?? `${fallbackStem}.${format}`,
+    `clipflow-${format === "mp3" ? "audio" : "video"}.${format}`,
+  );
+
+  const link = document.createElement("a");
+  link.href = `${API_BASE_URL}/api/download/jobs/${encodeURIComponent(job.job_id)}/file`;
+  link.rel = "noopener";
+  link.hidden = true;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  return { filename };
 }

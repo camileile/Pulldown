@@ -1,5 +1,7 @@
 import json
 import tempfile
+import threading
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID
@@ -419,6 +421,50 @@ async def test_sse_sends_keepalive_without_state_change() -> None:
 
     assert await anext(stream) == ": keepalive\n\n"
     await stream.aclose()
+
+
+@pytest.mark.anyio
+async def test_sse_first_event_sets_reconnect_delay() -> None:
+    manager = JobManager()
+    state = manager.create()
+    stream = job_event_stream(state.job_id, manager=manager, keepalive_seconds=0.01)
+
+    initial = await anext(stream)
+
+    assert "\nretry: " in initial
+    assert initial.endswith("\n\n")
+    await stream.aclose()
+    manager.clear()
+
+
+@pytest.mark.anyio
+async def test_async_wait_wakes_on_update_from_worker_thread() -> None:
+    manager = JobManager()
+    state = manager.create()
+    _, version = manager.get_versioned(state.job_id)
+
+    timer = threading.Timer(0.05, manager.start, args=(state.job_id,))
+    timer.start()
+    started_at = time.monotonic()
+    changed = await manager.wait_for_change_async(state.job_id, version, 5.0)
+
+    assert changed is not None
+    assert changed[0].status == "downloading"
+    assert time.monotonic() - started_at < 2.0
+    assert manager._subscribers == {}
+    manager.clear()
+
+
+@pytest.mark.anyio
+async def test_async_wait_raises_when_job_is_removed() -> None:
+    manager = JobManager()
+    state = manager.create()
+    _, version = manager.get_versioned(state.job_id)
+
+    timer = threading.Timer(0.05, manager.clear)
+    timer.start()
+    with pytest.raises(JobNotFoundError):
+        await manager.wait_for_change_async(state.job_id, version, 5.0)
 
 
 def test_file_cannot_be_claimed_before_ready() -> None:

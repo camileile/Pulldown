@@ -1,4 +1,3 @@
-import asyncio
 import json
 from collections.abc import AsyncIterator
 from typing import Literal, NoReturn
@@ -10,6 +9,7 @@ from starlette.background import BackgroundTask
 
 from app.config import (
     DOWNLOAD_JOB_KEEPALIVE_SECONDS,
+    DOWNLOAD_JOB_SSE_RETRY_MS,
     JOB_CAPACITY_RETRY_AFTER_SECONDS,
 )
 from app.schemas import (
@@ -86,13 +86,18 @@ def _job_event_name(state: DownloadJobState) -> str:
     return "progress"
 
 
-def _serialize_job_event(state: DownloadJobState) -> str:
+def _serialize_job_event(
+    state: DownloadJobState,
+    *,
+    retry_ms: int | None = None,
+) -> str:
     payload = json.dumps(
         state.model_dump(mode="json"),
         ensure_ascii=False,
         separators=(",", ":"),
     )
-    return f"event: {_job_event_name(state)}\ndata: {payload}\n\n"
+    retry = f"retry: {retry_ms}\n" if retry_ms is not None else ""
+    return f"event: {_job_event_name(state)}\ndata: {payload}\n{retry}\n"
 
 
 async def job_event_stream(
@@ -102,13 +107,14 @@ async def job_event_stream(
     keepalive_seconds: float = DOWNLOAD_JOB_KEEPALIVE_SECONDS,
 ) -> AsyncIterator[str]:
     state, version = manager.get_versioned(job_id)
-    yield _serialize_job_event(state)
+    # The first event also asks EventSource to reconnect quickly after a
+    # transient network drop.
+    yield _serialize_job_event(state, retry_ms=DOWNLOAD_JOB_SSE_RETRY_MS)
     if state.status in {JobStatus.READY, JobStatus.FAILED, JobStatus.CANCELLED}:
         return
 
     while True:
-        changed = await asyncio.to_thread(
-            manager.wait_for_change,
+        changed = await manager.wait_for_change_async(
             job_id,
             version,
             keepalive_seconds,

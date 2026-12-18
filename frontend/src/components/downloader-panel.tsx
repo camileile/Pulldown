@@ -19,7 +19,7 @@ import {
   ApiRequestError,
   cancelDownloadJob,
   createDownloadJob,
-  downloadJobFile,
+  startJobFileDownload,
   subscribeToDownloadJob,
 } from "@/lib/api";
 import type {
@@ -152,36 +152,25 @@ export function DownloaderPanel() {
     }
   }
 
-  async function retrieveReadyFile(job: DownloadJobState) {
+  function retrieveReadyFile(job: DownloadJobState) {
     closeEventSource();
-    setRequestState({
-      status: "retrieving",
-      message: "Arquivo pronto. Transferindo para o navegador...",
-      jobId: job.job_id,
-      job: { ...job, stage: "Transferindo arquivo pronto" },
-      isCancelling: false,
-    });
-
     try {
-      const result = await downloadJobFile(job.job_id, format, preview?.title ?? "");
+      const result = startJobFileDownload(job, format, preview?.title ?? "");
       setRequestState({
         status: "completed",
-        message: `Download iniciado: ${result.filename}`,
+        message: `Download iniciado: ${result.filename}. Acompanhe pelo gerenciador de downloads do navegador.`,
       });
-    } catch (error) {
+    } catch {
       setRequestState({
         status: "error",
-        message:
-          error instanceof ApiRequestError
-            ? error.message
-            : "O arquivo ficou pronto, mas não pôde ser baixado.",
+        message: "O arquivo ficou pronto, mas não pôde ser baixado.",
       });
     }
   }
 
   function handleJobUpdate(job: DownloadJobState) {
     if (job.status === "ready") {
-      void retrieveReadyFile(job);
+      retrieveReadyFile(job);
       return;
     }
     if (job.status === "failed") {
