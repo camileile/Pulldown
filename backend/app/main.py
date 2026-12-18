@@ -12,6 +12,7 @@ from app.observability import ProductionMiddleware, configure_logging
 from app.services.jobs import job_manager
 from app.services.rate_limit import InMemoryRateLimiter
 from app.services.temporary import cleanup_orphan_temp_directories, ensure_temp_root
+from app.services.youtube import expire_previews
 
 
 logger = logging.getLogger(__name__)
@@ -30,6 +31,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         while True:
             await asyncio.sleep(DOWNLOAD_JOB_CLEANUP_INTERVAL_SECONDS)
             await asyncio.to_thread(job_manager.cleanup_expired)
+            expire_previews()
 
     cleanup_task = asyncio.create_task(cleanup_expired_jobs())
     try:
