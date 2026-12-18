@@ -1,8 +1,10 @@
 import json
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Literal, NoReturn
 from uuid import UUID
 
+import anyio
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from fastapi.responses import FileResponse, StreamingResponse
 from starlette.background import BackgroundTask
@@ -318,6 +320,47 @@ async def create_download_job(
     ) as error:
         _raise_media_http_error(error, "download")
     return DownloadJobCreated(job_id=state.job_id, status="queued")
+
+
+async def stream_download(job_id: UUID) -> AsyncIterator[bytes]:
+    """Send JSON lines up to the ready record, then exactly file_size bytes."""
+    claimed = False
+    try:
+        state, version = job_manager.get_versioned(job_id)
+        while state.status != JobStatus.READY:
+            yield state.model_dump_json().encode() + b"\n"
+            if state.status in {JobStatus.FAILED, JobStatus.CANCELLED}:
+                return
+            changed = await job_manager.wait_for_change_async(
+                job_id, version, DOWNLOAD_JOB_KEEPALIVE_SECONDS
+            )
+            if changed is not None:
+                state, version = changed
+
+        artifact = job_manager.claim_file(job_id)
+        claimed = True
+        path = Path(artifact.path)
+        metadata = state.model_dump(mode="json")
+        metadata["file_size"] = path.stat().st_size
+        yield json.dumps(metadata).encode() + b"\n"
+        async with await anyio.open_file(path, "rb") as media:
+            while chunk := await media.read(256 * 1024):
+                yield chunk
+    finally:
+        if claimed:
+            job_manager.complete_file_delivery(job_id)
+        else:
+            job_manager.cancel(job_id)
+
+
+@router.post("/api/download/stream", response_class=StreamingResponse, tags=["media"])
+async def download_stream(payload: DownloadRequest, request: Request) -> StreamingResponse:
+    created = await create_download_job(payload, request)
+    return StreamingResponse(
+        stream_download(created.job_id),
+        media_type="application/octet-stream",
+        headers={"Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.get(
