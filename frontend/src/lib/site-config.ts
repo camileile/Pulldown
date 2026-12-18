@@ -1,5 +1,5 @@
 const fallbackSiteUrl = "http://localhost:3000";
-const fallbackContactUrl = "https://github.com/camileile/ClipFlow/issues";
+const fallbackContactUrl = "https://github.com/camileile/Pulldown/issues";
 
 function publicUrl(value: string | undefined, fallback: string): URL {
   const parsed = new URL(value?.trim() || fallback);
@@ -20,6 +20,5 @@ export const siteConfig = {
     process.env.NEXT_PUBLIC_CONTACT_URL,
     fallbackContactUrl,
   ).toString(),
-  // The GitHub repository keeps its original name until it is renamed there.
-  repositoryUrl: "https://github.com/camileile/ClipFlow",
+  repositoryUrl: "https://github.com/camileile/Pulldown",
 } as const;
