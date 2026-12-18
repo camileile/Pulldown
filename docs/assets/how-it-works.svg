@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Como funciona: cola o link, escolhe o formato, puxa o arquivo">
+<style>
+  .typed2 { animation: type2 6s steps(30, end) infinite; }
+  @keyframes type2 { 0%, 5% { width: 0; } 40%, 100% { width: 300px; } }
+  .caret { animation: caretmove 6s steps(30, end) infinite, blink .9s steps(2, start) infinite; }
+  @keyframes caretmove { 0%, 5% { transform: translateX(0); } 40%, 100% { transform: translateX(262px); } }
+  @keyframes blink { to { visibility: hidden; } }
+  .chip { opacity: 0; animation: chip 6s steps(1, end) infinite; }
+  @keyframes chip { 0%, 48% { opacity: 0; } 49%, 100% { opacity: 1; } }
+  .seg { animation: seg 6s cubic-bezier(.6,0,.2,1) infinite; }
+  @keyframes seg { 0%, 40% { transform: translateX(0); } 50%, 90% { transform: translateX(166px); } 100% { transform: translateX(0); } }
+  .lbl-a, .sub-a { animation: a 6s steps(1, end) infinite; }
+  .lbl-b, .sub-b { animation: b 6s steps(1, end) infinite; }
+  @keyframes a { 0%, 44% { fill: #020413; } 45%, 94% { fill: #9aa0c3; } 95%, 100% { fill: #020413; } }
+  @keyframes b { 0%, 44% { fill: #9aa0c3; } 45%, 94% { fill: #020413; } 95%, 100% { fill: #9aa0c3; } }
+  .q-a { animation: qa 6s steps(1, end) infinite; }
+  .q-b { opacity: 0; animation: qb 6s steps(1, end) infinite; }
+  @keyframes qa { 0%, 44% { opacity: 1; } 45%, 94% { opacity: 0; } 95%, 100% { opacity: 1; } }
+  @keyframes qb { 0%, 44% { opacity: 0; } 45%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  .reveal2 { animation: reveal2 6s linear infinite; }
+  @keyframes reveal2 { 0% { width: 0; } 64%, 90% { width: 336px; } 100% { width: 0; } }
+  .needle2 { animation: needle2 6s linear infinite; }
+  @keyframes needle2 { 0% { transform: translateX(0); } 64%, 90% { transform: translateX(336px); } 100% { transform: translateX(0); } }
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+
+<g transform="translate(0 0)">
+  <rect width="400" height="420" rx="12" fill="#0b1030"/>
+  <text x="32" y="58" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="16" fill="#fd7299">01</text>
+  <text x="32" y="104" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="900" letter-spacing="-.5" fill="#f4f5fb">Cola o link</text>
+  <text x="32" y="138" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" fill="#9aa0c3">Qualquer vídeo público das quatro plataformas.</text>
+  <g transform="translate(32 190)">
+  <rect width="336" height="56" rx="5" fill="#020413" stroke="#6b72a8" stroke-width="2"/>
+  <clipPath id="t2"><rect class="typed2" x="14" y="0" width="300" height="56"/></clipPath>
+  <text x="16" y="35" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="15" fill="#f4f5fb" clip-path="url(#t2)">tiktok.com/@pulldown/video/72</text>
+  <rect class="caret" x="16" y="16" width="2" height="24" fill="#fd7299"/>
+  <g class="chip"><rect x="0" y="88" width="116" height="30" rx="3" fill="none" stroke="#6b72a8"/>
+    <circle cx="16" cy="103" r="4" fill="#fd7299"/>
+    <text x="28" y="108" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="13" letter-spacing="1.5" fill="#9aa0c3">TIKTOK</text></g>
+  <g class="chip" style="animation-delay:.5s"><rect x="128" y="88" width="104" height="30" rx="3" fill="none" stroke="#6b72a8"/>
+    <text x="146" y="108" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="13" fill="#9aa0c3">0:42</text>
+    <text x="186" y="108" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="13" fill="#9aa0c3">HD</text></g></g>
+</g>
+
+<g transform="translate(440 0)">
+  <rect width="400" height="420" rx="12" fill="#0b1030"/>
+  <text x="32" y="58" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="16" fill="#fd7299">02</text>
+  <text x="32" y="104" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="900" letter-spacing="-.5" fill="#f4f5fb">Escolhe o formato</text>
+  <text x="32" y="138" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" fill="#9aa0c3">MP4 na resolução disponível ou MP3.</text>
+  <g transform="translate(32 190)">
+  <rect width="336" height="72" rx="5" fill="none" stroke="#6b72a8" stroke-width="2"/>
+  <rect class="seg" x="2" y="2" width="166" height="68" rx="3" fill="#f4f5fb"/>
+  <text class="lbl-a" x="34" y="40" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="900">MP4</text>
+  <text class="sub-a" x="34" y="58" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="12" letter-spacing="1.5">VÍDEO</text>
+  <text class="lbl-b" x="202" y="40" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="900">MP3</text>
+  <text class="sub-b" x="202" y="58" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="12" letter-spacing="1.5">ÁUDIO</text>
+  <rect x="0" y="100" width="336" height="48" rx="5" fill="none" stroke="#6b72a8" stroke-width="2"/>
+  <text class="q-a" x="16" y="130" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="15" fill="#f4f5fb">Melhor (1080p)</text>
+  <text class="q-b" x="16" y="130" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="15" fill="#f4f5fb">320 kbps</text>
+  <path d="M308 120l7 7 7-7" fill="none" stroke="#9aa0c3" stroke-width="2"/></g>
+</g>
+
+<g transform="translate(880 0)">
+  <rect width="400" height="420" rx="12" fill="#0b1030"/>
+  <text x="32" y="58" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="16" fill="#fd7299">03</text>
+  <text x="32" y="104" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="30" font-weight="900" letter-spacing="-.5" fill="#f4f5fb">Puxa o arquivo</text>
+  <text x="32" y="138" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" fill="#9aa0c3">Progresso real, direto do servidor.</text>
+  <g transform="translate(32 190)">
+  <clipPath id="flow-done"><rect class="reveal2" x="0" y="-20" width="208" height="70"/></clipPath>
+    <g fill="#141a45"><rect x="0.0" y="0" width="10.2" height="30" rx="2"/><rect x="14.2" y="0" width="10.2" height="30" rx="2"/><rect x="28.3" y="0" width="10.2" height="30" rx="2"/><rect x="42.5" y="0" width="10.2" height="30" rx="2"/><rect x="56.7" y="0" width="10.2" height="30" rx="2"/><rect x="70.8" y="0" width="10.2" height="30" rx="2"/><rect x="85.0" y="0" width="10.2" height="30" rx="2"/><rect x="99.2" y="0" width="10.2" height="30" rx="2"/><rect x="113.3" y="0" width="10.2" height="30" rx="2"/><rect x="127.5" y="0" width="10.2" height="30" rx="2"/><rect x="141.7" y="0" width="10.2" height="30" rx="2"/><rect x="155.8" y="0" width="10.2" height="30" rx="2"/><rect x="170.0" y="0" width="10.2" height="30" rx="2"/><rect x="184.2" y="0" width="10.2" height="30" rx="2"/><rect x="198.3" y="0" width="10.2" height="30" rx="2"/><rect x="212.5" y="0" width="10.2" height="30" rx="2"/><rect x="226.7" y="0" width="10.2" height="30" rx="2"/><rect x="240.8" y="0" width="10.2" height="30" rx="2"/><rect x="255.0" y="0" width="10.2" height="30" rx="2"/><rect x="269.2" y="0" width="10.2" height="30" rx="2"/><rect x="283.3" y="0" width="10.2" height="30" rx="2"/><rect x="297.5" y="0" width="10.2" height="30" rx="2"/><rect x="311.7" y="0" width="10.2" height="30" rx="2"/><rect x="325.8" y="0" width="10.2" height="30" rx="2"/></g>
+    <g fill="#0045de" clip-path="url(#flow-done)"><rect x="0.0" y="0" width="10.2" height="30" rx="2"/><rect x="14.2" y="0" width="10.2" height="30" rx="2"/><rect x="28.3" y="0" width="10.2" height="30" rx="2"/><rect x="42.5" y="0" width="10.2" height="30" rx="2"/><rect x="56.7" y="0" width="10.2" height="30" rx="2"/><rect x="70.8" y="0" width="10.2" height="30" rx="2"/><rect x="85.0" y="0" width="10.2" height="30" rx="2"/><rect x="99.2" y="0" width="10.2" height="30" rx="2"/><rect x="113.3" y="0" width="10.2" height="30" rx="2"/><rect x="127.5" y="0" width="10.2" height="30" rx="2"/><rect x="141.7" y="0" width="10.2" height="30" rx="2"/><rect x="155.8" y="0" width="10.2" height="30" rx="2"/><rect x="170.0" y="0" width="10.2" height="30" rx="2"/><rect x="184.2" y="0" width="10.2" height="30" rx="2"/><rect x="198.3" y="0" width="10.2" height="30" rx="2"/><rect x="212.5" y="0" width="10.2" height="30" rx="2"/><rect x="226.7" y="0" width="10.2" height="30" rx="2"/><rect x="240.8" y="0" width="10.2" height="30" rx="2"/><rect x="255.0" y="0" width="10.2" height="30" rx="2"/><rect x="269.2" y="0" width="10.2" height="30" rx="2"/><rect x="283.3" y="0" width="10.2" height="30" rx="2"/><rect x="297.5" y="0" width="10.2" height="30" rx="2"/><rect x="311.7" y="0" width="10.2" height="30" rx="2"/><rect x="325.8" y="0" width="10.2" height="30" rx="2"/></g>
+  <g class="needle2" transform="translate(208 0)"><rect x="0" y="-8" width="2.5" height="46" fill="#fd7299"/><rect x="-5" y="-12" width="13" height="9" rx="4.5" fill="#fd7299"/></g>
+  <text x="0" y="66" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="14" fill="#9aa0c3">62% · 3.1 MB/s · faltam 0:04</text>
+  <rect class="btn2" x="0" y="96" width="196" height="52" rx="5" fill="#0045de"/>
+  <path d="M26 110v14M20 119l6 6 6-6M18 130h16" fill="none" stroke="#fff" stroke-width="2.2"/>
+  <text x="46" y="128" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700" fill="#fff">Baixar MP4</text></g>
+</g>
+</svg>
