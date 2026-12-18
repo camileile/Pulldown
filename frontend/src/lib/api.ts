@@ -419,3 +419,85 @@ export function startJobFileDownload(
 
   return { filename };
 }
+
+/** Read newline-delimited status records followed by the exact media bytes. */
+export async function streamDownload(
+  request: DownloadRequest,
+  signal: AbortSignal,
+  onUpdate: (state: DownloadJobState) => void,
+): Promise<DownloadResult> {
+  const response = await fetch(`${API_BASE_URL}/api/download/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+    signal,
+  });
+  if (!response.ok) throw errorFromResponse(response, await readErrorDetail(response));
+  const reader = response.body?.getReader();
+  const incomplete = new ApiRequestError(
+    "unavailable",
+    "A transferência foi interrompida. Tenta de novo com uma qualidade menor.",
+  );
+  if (!reader) throw incomplete;
+
+  const decoder = new TextDecoder();
+  let line = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) throw incomplete;
+      let offset = 0;
+      while (offset < value.length) {
+        const end = value.indexOf(10, offset);
+        if (end === -1) {
+          line += decoder.decode(value.subarray(offset), { stream: true });
+          if (line.length > 65536) throw incomplete;
+          break;
+        }
+        line += decoder.decode(value.subarray(offset, end));
+        offset = end + 1;
+        const state: unknown = JSON.parse(line);
+        line = "";
+        if (!isDownloadJobState(state)) throw incomplete;
+        if (state.status === "failed" || state.status === "cancelled") {
+          throw new ApiRequestError("unavailable", state.error || "Download cancelado.");
+        }
+        if (state.status !== "ready") {
+          onUpdate(state);
+          continue;
+        }
+
+        const size = "file_size" in state ? state.file_size : null;
+        if (typeof size !== "number" || !Number.isSafeInteger(size) || size <= 0) {
+          throw incomplete;
+        }
+        onUpdate({ ...state, status: "processing", stage: "Finalizing download" });
+        const media = new ReadableStream<Uint8Array>({
+          start(controller) {
+            if (offset < value.length) controller.enqueue(value.subarray(offset));
+          },
+          async pull(controller) {
+            const chunk = await reader.read();
+            if (chunk.done) controller.close();
+            else controller.enqueue(chunk.value);
+          },
+        });
+        const blob = await new Response(media, {
+          headers: { "Content-Type": state.mime_type ?? "application/octet-stream" },
+        }).blob();
+        if (blob.size !== size || signal.aborted) throw incomplete;
+        const filename = safeFilename(state.filename ?? "", `pulldown.${request.format}`);
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+        return { filename };
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}

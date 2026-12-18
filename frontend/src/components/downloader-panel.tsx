@@ -12,6 +12,7 @@ import {
   cancelDownloadJob,
   createDownloadJob,
   startJobFileDownload,
+  streamDownload,
   subscribeToDownloadJob,
 } from "@/lib/api";
 import type {
@@ -76,13 +77,17 @@ export function DownloaderPanel() {
   const [quality, setQuality] = useState<MediaQuality>("best");
   const [audioQuality, setAudioQuality] = useState<AudioQuality>(192);
   const eventSourceRef = useRef<EventSource | null>(null);
+  const streamRef = useRef<AbortController | null>(null);
 
   function closeEventSource() {
     eventSourceRef.current?.close();
     eventSourceRef.current = null;
   }
 
-  useEffect(() => () => closeEventSource(), []);
+  useEffect(() => () => {
+    closeEventSource();
+    streamRef.current?.abort();
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -194,7 +199,8 @@ export function DownloaderPanel() {
     }
 
     try {
-      const created = await createDownloadJob(request);
+      const streaming = process.env.NEXT_PUBLIC_STREAM_DOWNLOAD === "1";
+      const created = streaming ? { job_id: "stream" } : await createDownloadJob(request);
       const queuedJob: DownloadJobState = {
         job_id: created.job_id,
         platform: previewPlatform ?? "youtube",
@@ -218,6 +224,34 @@ export function DownloaderPanel() {
         job: queuedJob,
         isCancelling: false,
       });
+
+      if (streaming) {
+        const controller = new AbortController();
+        streamRef.current = controller;
+        const timer = setTimeout(() => controller.abort("timeout"), 295_000);
+        try {
+          const { filename } = await streamDownload(request, controller.signal, handleJobUpdate);
+          setRequestState({
+            status: "completed",
+            message: `${filename} está a caminho. Acompanha pelos downloads do navegador.`,
+          });
+        } catch (error) {
+          if (controller.signal.reason === "timeout") {
+            setRequestState({
+              status: "error",
+              message: "O download atingiu o limite de 5 minutos. Tenta uma qualidade menor.",
+            });
+          } else if (controller.signal.aborted) {
+            setRequestState({ status: "cancelled", message: "Download cancelado." });
+          } else {
+            throw error;
+          }
+        } finally {
+          clearTimeout(timer);
+          streamRef.current = null;
+        }
+        return;
+      }
 
       eventSourceRef.current = subscribeToDownloadJob(created.job_id, {
         onUpdate: handleJobUpdate,
@@ -252,6 +286,10 @@ export function DownloaderPanel() {
 
     const jobId = requestState.jobId;
     setRequestState({ ...requestState, isCancelling: true });
+    if (streamRef.current) {
+      streamRef.current.abort();
+      return;
+    }
     try {
       await cancelDownloadJob(jobId);
       closeEventSource();
