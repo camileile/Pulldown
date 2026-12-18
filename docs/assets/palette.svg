@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-label="Paleta do Pulldown: azul-marinho #020413, azul #0045DE e rosa #FD7299">
+<style>
+  .cord { transform-origin: 1100px 0; animation: swing 4s ease-in-out infinite; }
+  @keyframes swing { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(6deg); } 75% { transform: rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+
+<g>
+  <rect x="0" y="0" width="520" height="300" rx="12" fill="#020413" stroke="#252c63" stroke-width="2"/>
+  <text x="28" y="230" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="-.5" fill="#f4f5fb">Noite</text>
+  <text x="28" y="264" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="16" fill="#f4f5fb" opacity=".85">#020413  ·  fundo da marca</text>
+</g>
+<g>
+  <rect x="540" y="0" width="360" height="300" rx="12" fill="#0045de"/>
+  <text x="568" y="230" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="-.5" fill="#ffffff">Pull</text>
+  <text x="568" y="264" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="16" fill="#ffffff" opacity=".85">#0045DE  ·  ação e progresso</text>
+</g>
+<g>
+  <rect x="920" y="0" width="360" height="300" rx="12" fill="#fd7299"/>
+  <text x="948" y="230" font-family="'Arial Black','Archivo Black','Helvetica Neue',Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="-.5" fill="#020413">Knob</text>
+  <text x="948" y="264" font-family="'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace" font-size="16" fill="#020413" opacity=".85">#FD7299  ·  o puxador</text>
+</g>
+<g transform="translate(60 56) scale(1.2)">
+  <g fill="none" stroke="#f4f5fb" stroke-width="6" stroke-linejoin="bevel">
+    <path d="M3 20V51"/><circle cx="15" cy="32" r="12"/>
+    <path d="M37 20V32a12 12 0 0 0 24 0V20M61 20V44"/>
+    <path d="M71 4V44M81 4V44"/><circle cx="103" cy="32" r="12"/>
+    <path d="M115 4V44"/><circle cx="137" cy="32" r="12"/>
+    <path d="M157 20L164 44L171 24L178 44L185 20"/>
+    <path d="M195 20V44M195 32a12 12 0 0 1 24 0V44"/>
+  </g>
+  <circle cx="3" cy="57" r="5" fill="#fd7299"/></g>
+<text x="64" y="176" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="20" fill="#9aa0c3">Cola o link. Puxa o arquivo.</text>
+<g class="cord"><rect x="1098" y="0" width="4" height="120" fill="#020413" opacity=".55"/><circle cx="1100" cy="134" r="14" fill="#0045de"/></g>
+</svg>
