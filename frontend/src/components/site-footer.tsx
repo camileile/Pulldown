@@ -18,6 +18,7 @@ export function SiteFooter() {
           className="pd-overline flex flex-wrap gap-x-5 gap-y-2"
           aria-label="Links institucionais"
         >
+          {siteConfig.support.enabled && <Link href="/#apoiar">Apoiar</Link>}
           <Link href="/privacy">Privacidade</Link>
           <Link href="/terms">Termos</Link>
           <a href={siteConfig.contactUrl} target="_blank" rel="noopener noreferrer">
