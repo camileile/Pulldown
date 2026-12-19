@@ -1,6 +1,7 @@
 import { DownloaderPanel } from "@/components/downloader-panel";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SupportSection } from "@/components/support-section";
 
 const steps = [
   {
@@ -41,6 +42,8 @@ export default function Home() {
             ))}
           </ol>
         </section>
+
+        <SupportSection />
       </main>
       <SiteFooter />
     </div>

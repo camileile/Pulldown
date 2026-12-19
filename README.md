@@ -126,6 +126,13 @@ Os testes do backend usam mocks para extração e download. Eles cobrem a API, o
 | `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | URL pública da API |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | URL canônica para SEO, Open Graph, robots e sitemap |
 | `NEXT_PUBLIC_CONTACT_URL` | Issues do GitHub | Link de contato no rodapé |
+| `NEXT_PUBLIC_PIX_KEY` | vazio | Chave Pix da seção "Apoiar". Prefira uma chave aleatória ou e-mail, nunca CPF |
+| `NEXT_PUBLIC_PIX_NAME` | `Pulldown` | Nome de quem recebe, como aparece no app do banco (até 25 letras) |
+| `NEXT_PUBLIC_PIX_CITY` | `Brasil` | Cidade de quem recebe (até 15 letras) |
+| `NEXT_PUBLIC_DONATE_URL` | vazio | Link externo de doação (Buy Me a Coffee, Ko-fi, LivePix…) |
+| `NEXT_PUBLIC_DONATE_LABEL` | `Buy me a coffee` | Texto do botão desse link |
+
+A seção "Apoiar" só aparece quando `NEXT_PUBLIC_PIX_KEY` ou `NEXT_PUBLIC_DONATE_URL` está definida. O QR Code e o Pix "copia e cola" (BR Code, sem valor fixo) são gerados no build, a partir dessas variáveis.
 
 **Backend** (`backend/.env`)
 
