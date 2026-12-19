@@ -126,6 +126,9 @@ html.light {
   text-decoration: none;
 }
 .pd-nav a:hover { color: var(--ink); background: var(--surface-raised); }
+/* The support link carries the knob dot so it reads as a different kind of link. */
+.pd-nav a.pd-nav-support { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.pd-nav a.pd-nav-support::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--knob); }
 @media (max-width: 520px) { .pd-nav .pd-nav-optional { display: none; } }
 
 /* ---------- Button ---------- */
@@ -243,6 +246,20 @@ html.light {
 .pd-steps li { list-style: none; padding: 24px; background: var(--ground); }
 .pd-step-n { display: block; margin-bottom: 24px; color: var(--knob-mark); }
 @media (max-width: 720px) { .pd-steps { grid-template-columns: 1fr; } }
+
+/* ---------- Support ("Apoiar") ---------- */
+
+.pd-support { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr) auto; align-items: start; padding: 32px; border-radius: 8px; background: var(--surface); }
+.pd-support-hang { display: grid; justify-items: center; margin: -32px 24px 0 0; }
+/* The QR code hangs from a cord with the pink knob, like the brand's shades. */
+.pd-support-cord { position: relative; width: 4px; height: 48px; background: var(--ink-muted); }
+.pd-support-cord::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; translate: -50% 0; border-radius: 999px; background: var(--knob); }
+.pd-qr { width: 208px; padding: 4px; margin-top: 12px; border-radius: 8px; background: #ffffff; }
+.pd-qr svg { display: block; width: 100%; height: auto; }
+@media (max-width: 720px) {
+  .pd-support { grid-template-columns: 1fr; padding: 24px; }
+  .pd-support-hang { margin: 0; }
+}
 
 /* ---------- Footer ---------- */
 

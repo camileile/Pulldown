@@ -9,6 +9,28 @@ function publicUrl(value: string | undefined, fallback: string): URL {
   return parsed;
 }
 
+function optionalText(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+function optionalUrl(value: string | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? publicUrl(trimmed, trimmed).toString() : null;
+}
+
+/**
+ * Donations. The section only renders when a Pix key or a donation link is
+ * configured, so forks and local runs show nothing by default.
+ */
+const support = {
+  pixKey: optionalText(process.env.NEXT_PUBLIC_PIX_KEY),
+  pixName: optionalText(process.env.NEXT_PUBLIC_PIX_NAME) ?? "Pulldown",
+  pixCity: optionalText(process.env.NEXT_PUBLIC_PIX_CITY) ?? "Brasil",
+  donateUrl: optionalUrl(process.env.NEXT_PUBLIC_DONATE_URL),
+  donateLabel: optionalText(process.env.NEXT_PUBLIC_DONATE_LABEL) ?? "Buy me a coffee",
+};
+
 export const siteConfig = {
   name: "Pulldown",
   title: "Pulldown — Cola o link. Puxa o arquivo.",
@@ -21,4 +43,8 @@ export const siteConfig = {
     fallbackContactUrl,
   ).toString(),
   repositoryUrl: "https://github.com/camileile/Pulldown",
+  support: {
+    ...support,
+    enabled: support.pixKey !== null || support.donateUrl !== null,
+  },
 } as const;

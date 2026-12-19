@@ -14,6 +14,11 @@ export function SiteHeader() {
         <Link href="/#como-funciona" className="pd-nav-optional">
           Como funciona
         </Link>
+        {siteConfig.support.enabled && (
+          <Link href="/#apoiar" className="pd-nav-support">
+            Apoiar
+          </Link>
+        )}
         <Link href="/privacy" className="pd-nav-optional">
           Privacidade
         </Link>

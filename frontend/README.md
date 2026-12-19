@@ -19,6 +19,11 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_CONTACT_URL=https://github.com/camileile/Pulldown/issues
 ```
 
+Para mostrar a seção "Apoiar", defina também `NEXT_PUBLIC_PIX_KEY` (e, se
+quiser, `NEXT_PUBLIC_PIX_NAME`, `NEXT_PUBLIC_PIX_CITY` e
+`NEXT_PUBLIC_DONATE_URL`). Sem elas, a seção e os links "Apoiar" não aparecem.
+Como são lidas no build, mudar esses valores exige um novo deploy.
+
 ## Scripts
 
 ```bash
