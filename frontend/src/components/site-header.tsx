@@ -14,6 +14,9 @@ export function SiteHeader() {
         <Link href="/#como-funciona" className="pd-nav-optional">
           Como funciona
         </Link>
+        <Link href="/extensao" className="pd-nav-new">
+          Extensão
+        </Link>
         {siteConfig.support.enabled && (
           <Link href="/#apoiar" className="pd-nav-support">
             Apoiar
@@ -22,7 +25,12 @@ export function SiteHeader() {
         <Link href="/privacy" className="pd-nav-optional">
           Privacidade
         </Link>
-        <a href={siteConfig.repositoryUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          href={siteConfig.repositoryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="pd-nav-optional"
+        >
           GitHub
         </a>
         <ThemeToggle />
