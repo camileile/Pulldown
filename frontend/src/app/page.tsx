@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { ContextMenuMock } from "@/components/context-menu-mock";
 import { DownloaderPanel } from "@/components/downloader-panel";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -41,6 +44,28 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section aria-labelledby="ext-teaser-title" className="pd-ext-teaser mt-24">
+          <div className="grid content-start gap-4">
+            <p className="pd-overline flex items-center gap-2 text-ink-muted">
+              <span className="pd-badge-new">Novo</span>
+              Extensão para o navegador
+            </p>
+            <h2 id="ext-teaser-title" className="display-lg max-w-[14ch]">
+              Agora no clique direito.
+            </h2>
+            <p className="max-w-[44ch] text-ink-muted">
+              Baixa sem sair da página do vídeo: clique direito, escolhe o formato,
+              pronto. Para Chrome, Edge, Brave e Opera.
+            </p>
+            <p>
+              <Link href="/extensao" className="pd-btn pd-btn-secondary">
+                Ver como instalar
+              </Link>
+            </p>
+          </div>
+          <ContextMenuMock compact />
         </section>
 
         <SupportSection />

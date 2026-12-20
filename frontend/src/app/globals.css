@@ -130,6 +130,10 @@ html.light {
 .pd-nav a.pd-nav-support { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
 .pd-nav a.pd-nav-support::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--knob); }
 @media (max-width: 520px) { .pd-nav .pd-nav-optional { display: none; } }
+/* "Extensão" carries a small "novo" tag while the extension is new. */
+.pd-nav a.pd-nav-new { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.pd-nav a.pd-nav-new::after { content: "novo"; padding: 1px 5px; border-radius: 2px; background: var(--knob); color: var(--on-knob); font-size: 10px; letter-spacing: 0.06em; }
+@media (max-width: 400px) { .pd-nav a.pd-nav-new::after { display: none; } }
 
 /* ---------- Button ---------- */
 
@@ -260,6 +264,43 @@ html.light {
   .pd-support { grid-template-columns: 1fr; padding: 24px; }
   .pd-support-hang { margin: 0; }
 }
+
+/* ---------- Extension page ---------- */
+
+.pd-ext-hero { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; }
+@media (max-width: 900px) { .pd-ext-hero { grid-template-columns: 1fr; } }
+
+.pd-ext-teaser { display: grid; gap: 40px; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); align-items: center; padding: 32px; border-radius: 8px; border: 1px solid var(--line); }
+@media (max-width: 900px) { .pd-ext-teaser { grid-template-columns: 1fr; padding: 24px; } }
+
+.pd-badge-new { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 2px; background: var(--knob); color: var(--on-knob); font-weight: 500; }
+
+.pd-btn-mono { gap: 6px; padding: 0 12px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+.pd-steps li { min-width: 0; }
+.pd-steps .pd-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.pd-steps-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1024px) { .pd-steps-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .pd-steps-4 { grid-template-columns: 1fr; } }
+
+.pd-faq { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.pd-faq > div { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.pd-faq dd { margin: 8px 0 0; color: var(--ink-muted); }
+.pd-faq a { color: var(--pull-ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* A drawing of the browser's right-click menu, pointing at the Pulldown item. */
+.pd-menu-mock { position: relative; padding: 0 0 56px; }
+.pd-menu-video { position: relative; aspect-ratio: 16 / 10; border-radius: 8px; background: var(--surface-raised); overflow: hidden; }
+.pd-menu-video::before { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: linear-gradient(90deg, var(--knob) 0 38%, var(--line) 38%); }
+.pd-menu-play { position: absolute; left: 50%; top: 42%; width: 0; height: 0; translate: -40% -50%; border-style: solid; border-width: 18px 0 18px 30px; border-color: transparent transparent transparent var(--ink-muted); }
+.pd-menu-cursor { position: absolute; left: 44%; top: 54%; width: 16px; height: 22px; background: var(--ink); clip-path: polygon(0 0, 0 100%, 28% 76%, 48% 100%, 62% 94%, 42% 70%, 80% 70%); }
+.pd-menu { position: absolute; left: 47%; top: 46%; width: min(300px, 62%); margin: 0; padding: 6px; list-style: none; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); box-shadow: 0 12px 32px rgb(0 0 0 / 0.45); font-size: 13px; }
+.pd-menu li { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 4px; color: var(--ink-muted); }
+.pd-menu li.pd-menu-sep { height: 1px; margin: 4px 0; padding: 0; background: var(--line); }
+.pd-menu li.pd-menu-active { background: var(--pull); color: var(--on-pull); font-weight: 650; }
+.pd-menu-icon { width: 18px; height: 18px; flex: 0 0 auto; color: var(--on-pull); }
+.pd-menu-mock-compact { padding-bottom: 104px; }
+.pd-menu-mock-compact .pd-menu { left: 34%; top: 40%; width: 64%; font-size: 12px; }
+@media (max-width: 520px) { .pd-menu { left: 24%; width: 74%; } }
 
 /* ---------- Footer ---------- */
 

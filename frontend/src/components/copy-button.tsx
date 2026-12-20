@@ -9,9 +9,10 @@ interface CopyButtonProps {
   label: string;
   /** Accessible description of what gets copied. */
   description: string;
+  className?: string;
 }
 
-export function CopyButton({ value, label, description }: CopyButtonProps) {
+export function CopyButton({ value, label, description, className }: CopyButtonProps) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timeoutRef = useRef<number | null>(null);
 
@@ -37,7 +38,7 @@ export function CopyButton({ value, label, description }: CopyButtonProps) {
     <button
       type="button"
       onClick={copy}
-      className="pd-btn pd-btn-secondary"
+      className={`pd-btn pd-btn-secondary ${className ?? ""}`}
       aria-label={`${label}: ${description}`}
     >
       {state === "copied" ? <CheckIcon className="text-success" /> : <CopyIcon />}
