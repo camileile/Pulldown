@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pulldown — configurações</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="popup.css">
+<style>
+  body { width: auto; min-width: 360px; max-width: 520px; }
+  .row { display: grid; gap: 6px; }
+  .row input { min-height: 44px; padding: 0 12px; border: 2px solid var(--line-strong); border-radius: 4px; background: var(--surface); font-family: var(--font-mono); font-size: 12px; }
+  .row input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body class="windowed">
+<main>
+  <h1 class="display" style="font-size:24px">Configurações</h1>
+  <p class="muted small">Por padrão a extensão usa o servidor oficial do Pulldown. Troque só se você roda a própria API, por exemplo em desenvolvimento.</p>
+  <form id="form" class="stack" novalidate>
+    <label class="row">
+      <span class="overline muted">Servidor da API</span>
+      <input id="api" type="url" spellcheck="false" placeholder="https://pulldown-api.vercel.app">
+    </label>
+    <label class="row">
+      <span class="overline muted">Site</span>
+      <input id="site" type="url" spellcheck="false" placeholder="https://pulldown-wine.vercel.app">
+    </label>
+    <div class="buttons">
+      <button class="btn btn-primary" type="submit">Salvar</button>
+      <button id="local" class="btn btn-secondary" type="button">Usar servidor local</button>
+      <button id="reset" class="btn btn-quiet" type="button">Voltar ao padrão</button>
+    </div>
+  </form>
+  <div id="notice" class="notice" role="status" hidden></div>
+</main>
+<script type="module" src="options.js"></script>
+</body>
+</html>
