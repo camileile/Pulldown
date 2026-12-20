@@ -108,9 +108,6 @@ winget install --id Gyan.FFmpeg --exact
 
 Feche e abra o terminal depois da instalação. A rota `GET /ready` confirma se a API está enxergando o FFmpeg, o FFprobe e a pasta temporária.
 
-> [!TIP]
-> No Claude Code, o arquivo `.claude/launch.json` sobe a API e o app com um comando cada.
-
 ### Validar
 
 ```bash
