@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulldown</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header class="top">
+  <a id="site-link" class="brand" href="#" target="_blank" rel="noopener" title="Abrir o site do Pulldown">
+    <svg viewBox="-2 0 228 64" role="img" aria-label="Pulldown">
+      <g fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="bevel">
+        <path d="M3 20V51"/><circle cx="15" cy="32" r="12"/>
+        <path d="M37 20V32a12 12 0 0 0 24 0V20M61 20V44"/>
+        <path d="M71 4V44M81 4V44"/><circle cx="103" cy="32" r="12"/>
+        <path d="M115 4V44"/><circle cx="137" cy="32" r="12"/>
+        <path d="M157 20L164 44L171 24L178 44L185 20"/>
+        <path d="M195 20V44M195 32a12 12 0 0 1 24 0V44"/>
+      </g>
+      <circle cx="3" cy="57" r="5" fill="#fd7299"/>
+    </svg>
+  </a>
+  <a id="options-link" class="overline nav" href="#">Configurar</a>
+</header>
+
+<main>
+  <section id="job" class="job" hidden aria-live="polite"></section>
+
+  <form id="form" class="stack" novalidate>
+    <h1 class="display">Cola o link.<br><span class="knob">Puxa o arquivo.</span></h1>
+    <div class="field">
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://youtube.com/watch?v=..." aria-label="Link do vídeo" aria-describedby="hint">
+      <button id="pull" class="btn btn-primary" type="submit">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        <span>Puxar</span>
+      </button>
+    </div>
+    <p id="hint" class="overline muted">YouTube / TikTok / Instagram / X</p>
+  </form>
+
+  <div id="notice" class="notice" role="status" hidden></div>
+
+  <div id="skeleton" class="card" hidden aria-hidden="true">
+    <div class="thumb skeleton"></div>
+    <div class="skeleton line w-80"></div>
+    <div class="skeleton line w-40"></div>
+  </div>
+
+  <article id="media" class="card" hidden>
+    <div class="thumb">
+      <img id="thumb" alt="" hidden>
+      <span id="duration" class="duration" hidden></span>
+    </div>
+    <span id="platform" class="tag overline"></span>
+    <h2 id="title" class="heading"></h2>
+    <p id="author" class="muted small"></p>
+
+    <div class="actions">
+      <div class="seg" role="radiogroup" aria-label="Formato">
+        <label><input type="radio" name="format" value="mp4" checked><span><b>MP4</b><small>Vídeo</small></span></label>
+        <label><input type="radio" name="format" value="mp3"><span><b>MP3</b><small id="mp3-hint">Áudio</small></span></label>
+      </div>
+      <label class="select">
+        <span id="quality-label" class="overline muted">Qualidade</span>
+        <span class="select-box">
+          <select id="quality"></select>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </label>
+    </div>
+    <button id="download" class="btn btn-primary wide" type="button">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+      <span id="download-label">Baixar MP4</span>
+    </button>
+  </article>
+</main>
+
+<footer class="foot">
+  <span class="muted small">Use só com conteúdo que você tem direito de baixar.</span>
+  <a id="support-link" class="overline nav" href="#" target="_blank" rel="noopener">Apoiar</a>
+</footer>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>
