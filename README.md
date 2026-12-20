@@ -68,7 +68,7 @@ O Pulldown não usa login, cookies, automação de navegador, bypass de DRM nem 
 
 Para Chrome, Edge, Brave e Opera. Clique direito num vídeo do YouTube, TikTok, Instagram ou X (ou num link para um deles) e escolha **"Baixar com Pulldown"**: a janelinha da extensão abre com o vídeo já analisado. Pelo ícone na barra, ela funciona como o site, e o download continua mesmo com a janelinha fechada, com a porcentagem no próprio ícone.
 
-Ainda não está nas lojas. Para instalar, abra `chrome://extensions`, ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta [`extension/`](extension). Detalhes em [`extension/README.md`](extension/README.md).
+Ainda não está nas lojas. O site oferece o `.zip` e o passo a passo na página [**/extensao**](https://pulldown-wine.vercel.app/extensao): baixe, descompacte, abra `chrome://extensions`, ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta. O zip é gerado a partir de [`extension/`](extension) a cada build do frontend (`frontend/scripts/pack-extension.mjs`). Detalhes em [`extension/README.md`](extension/README.md).
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
