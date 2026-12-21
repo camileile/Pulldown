@@ -23,6 +23,22 @@ O **Pulldown** pega um vídeo público pelo link e entrega o arquivo, em **MP4**
 
 <img src="docs/assets/divider.svg" alt="" width="100%">
 
+![Pulldown na etapa de colar o link, antes de escolher o formato.](docs/interface.jpg)
+
+## O que acontece depois de clicar em Puxar
+
+[Abrir o Pulldown](https://pulldown-wine.vercel.app)
+
+A linha do tempo tem três comportamentos. Cada um corresponde ao que o servidor consegue medir.
+
+| Etapa | O que aparece | De onde vem |
+| --- | --- | --- |
+| Análise | Título, miniatura e opções de qualidade | [Leitura de metadados](backend/app/services/media.py) |
+| Transferência | Progresso, velocidade e tempo restante | [Eventos do job](backend/app/services/jobs.py) |
+| Conversão | Indicador sem porcentagem | [Processamento com FFmpeg](backend/app/services/ffmpeg.py) |
+
+Se a conexão de eventos cair, o [cliente](frontend/src/lib/api.ts) pode voltar a acompanhar o mesmo trabalho. O arquivo final é entregue pelo navegador.
+
 ## Como funciona
 
 <img src="docs/assets/how-it-works.svg" alt="Três passos: cola o link de um vídeo público, escolhe entre MP4 e MP3 e a qualidade, e puxa o arquivo acompanhando o progresso." width="100%">
